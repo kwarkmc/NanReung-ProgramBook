@@ -1,0 +1,19 @@
+# 웹페이지를 만드는 파일만 올린다. 새 폴더는 아래에 적기 전에는 올라가지 않는다.
+/*
+!/.gitignore
+!/.github/
+!/index.html
+!/package.json
+!/package-lock.json
+!/vite.config.js
+!/src/
+!/public/
+
+.DS_Store
+Thumbs.db
+*.log
+.env*
+
+# 화면에 쓰지 않는 사진
+/public/img/stage/02.webp
+/public/img/stage/15.webp

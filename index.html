@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0d0d">
+<meta name="robots" content="noindex">
+<title>난릉 프로그램북</title>
+<meta name="description" content="창작 뮤지컬 〈난릉〉 프로그램북. 2027년 1월 29일부터 31일까지, 성수아트홀.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<a class="skip" href="#synopsis">본문으로 바로 가기</a>
+<button id="menu" type="button" aria-haspopup="dialog">목차</button>
+
+<main>
+  <section id="hero" aria-label="표지">
+    <h1 class="sr">뮤지컬 난릉</h1>
+    <img class="plain" src="/img/title-white.webp" alt="" width="420" height="785" loading="lazy">
+    <p class="kind" aria-hidden="true">창작 뮤지컬</p>
+    <p class="when"><span>2027년 1월 29일 금요일 저녁 7시</span><span>1월 30일 토요일, 31일 일요일 오후 3시</span><span>성수아트홀</span></p>
+    <p class="down" aria-hidden="true">아래로</p>
+  </section>
+
+  <section id="gate" aria-label="첫 문장">
+    <div class="hold"><blockquote><span>그 애벌레는 괴물이 되었나요,</span><span>나비가 되었나요?</span></blockquote></div>
+  </section>
+
+  <section id="warning" class="part"><header><h2>트리거 워닝</h2></header>
+    <div class="body"><p class="lead">본 공연에는</p><ul></ul><p class="lead">등의 장면 및 연출이 포함되어 있으니, 관람에 참고하시기 바랍니다.</p></div></section>
+
+  <section id="synopsis" class="part"><header><h2>시놉시스</h2></header><div class="body"></div></section>
+
+  <section id="about" class="part"><header><h2>작품 소개</h2></header>
+    <div class="body"><h3 class="top">난릉: 가면 속 두 남자</h3><div class="essay"></div><p class="by">드라마터그 권유미</p></div></section>
+
+  <section id="people" class="part"><header><h2>인물</h2></header>
+    <div class="web"><svg aria-hidden="true"></svg><ul></ul><p class="told" aria-live="polite"></p></div></section>
+
+  <section id="cast" class="part"><header><h2>배우</h2></header>
+    <div class="body"><p class="note">배우 열다섯 명의 소개를 준비하고 있습니다. <span class="draft">자료 기다리는 중</span></p><ul class="veiled"></ul></div></section>
+
+  <section id="numbers" class="part"><header><h2>넘버</h2></header>
+    <div class="acts"></div></section>
+
+  <section id="stage" class="part"><div class="hold"><header><h2>무대</h2><p>2026년 11월 쇼케이스 사진입니다.</p></header><ul class="strip"></ul></div></section>
+
+  <section id="credits" class="part"><header><h2>함께 만든 이들</h2></header>
+    <div class="body"><p class="note"><span class="draft">11월 공연 기준, 확인 전</span></p><dl></dl></div></section>
+
+  <section id="end" aria-label="맺음">
+    <div class="hold"><div class="bye">
+      <img src="/img/title-white.webp" alt="난릉" width="420" height="785">
+      <p class="when-end"><span>2027년 1월 29일 금요일 저녁 7시</span><span>1월 30일 토요일, 31일 일요일 오후 3시</span><span>성수아트홀</span></p>
+      <p class="soft">공연 중에는 휴대전화를 꺼 주세요.</p>
+      <button type="button" class="again">처음으로</button>
+    </div></div>
+  </section>
+</main>
+
+<dialog id="toc" aria-label="목차"><button class="close" type="button">닫기</button><nav><ol></ol></nav></dialog>
+<dialog id="lyric" aria-labelledby="lyric-title"><button class="close" type="button">닫기</button><div class="slip"><h2 id="lyric-title" tabindex="-1"></h2></div><div class="verse" tabindex="0"></div><div class="turn"><button type="button" class="prev"></button><button type="button" class="next"></button></div></dialog>
+<dialog id="photo" aria-label="무대 사진"><button class="close" type="button">닫기</button><img alt=""><div class="turn"><button type="button" class="prev">이전</button><button type="button" class="next">다음</button></div></dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
