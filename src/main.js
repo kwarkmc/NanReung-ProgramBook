@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import * as C from './data/content.js'
 import lyrics from './data/lyrics.json'
-import './palette.js'
+import { palette } from './palette.js'
 import { inkable } from './ink.js'
 import { makeWorld } from './scene/world.js'
 
@@ -164,13 +164,14 @@ function motion() {
 /* ---------- 시작 ---------- */
 const root = document.documentElement
 if (still) root.classList.add('still')
-let world
+let world, bright = false
 try {
   world = makeWorld($('#scene'), { base, narrow: tall(), still })
   let peopleOn = false
   const io = new IntersectionObserver((es) => (peopleOn = es.at(-1).isIntersecting))
   io.observe($('#people'))
   world.onFrame = (t, dt, s, boost) => {
+    root.classList.toggle('dawn', s.light > 0.5) !== bright && (bright = !bright, $('meta[name=theme-color]').content = bright ? palette.day : palette.night)
     if (still) return
     if (peopleOn) drawThreads(t, dt)
   }

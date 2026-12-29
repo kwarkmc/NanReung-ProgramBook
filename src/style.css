@@ -1,6 +1,6 @@
 /* 색은 src/palette.js가 넣는다. 아래 값은 그 전까지 쓰는 기본값 */
 :root {
-  --night: #03090d; --amber: #d08a48; --bone: #f4efe6; --mist: #b0a598; --blood: #a3141f;
+  --night: #03090d; --amber: #d08a48; --bone: #f4efe6; --mist: #b0a598; --blood: #a3141f; --day: #dcdad6; --ink: #1a1918;
   --brush: 'Song Myung', 'Gowun Batang', serif; --text: 'Gowun Batang', serif;
   --edge: clamp(24px, 5vw, 96px); --top: max(clamp(20px, 4vh, 44px), env(safe-area-inset-top));
   --out: cubic-bezier(.23, 1, .32, 1);
@@ -29,6 +29,7 @@ h1, h2, h3, blockquote { font-family: var(--brush); font-weight: 400; }
 #menu { transition: opacity .3s var(--out), color .6s, background-color .6s, box-shadow .6s; --tag: color-mix(in srgb, var(--night) 60%, transparent); background: var(--tag); box-shadow: 0 0 12px 8px var(--tag); border-radius: 8px; }
 #menu:active, .close:active, .turn button:active, .again:active { transform: scale(.97); }
 
+.dawn #menu { color: var(--ink); --tag: color-mix(in srgb, var(--day) 60%, transparent); }
 section { position: relative; }
 .hold { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 
@@ -142,8 +143,10 @@ figcaption { font-size: 15px; color: var(--mist); padding-top: 8px; }
 
 /* 맺음 */
 #end { height: 480vh; }
-.bye { position: absolute; left: var(--edge); inset-block: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; font: 400 20px/1.6 var(--brush); text-shadow: 0 0 14px var(--night); }
-.bye img { width: auto; height: min(42vh, 440px); display: block; margin: 0 0 5vh -6px; }
+.bye { position: absolute; left: var(--edge); inset-block: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; color: var(--ink); font: 400 20px/1.6 var(--brush); }
+.bye .draft { color: inherit; }
+.bye img { width: auto; height: min(42vh, 440px); display: block; filter: brightness(0); opacity: .9; margin: 0 0 5vh -6px; }
+.flat .bye { color: var(--bone); } .flat .bye img { filter: none; }
 .bye .soft { font: 400 18px/1.9 var(--text); margin-top: 1.6vh; }
 .again { margin-top: 3vh; border-bottom: 1px solid; padding: 10px 0; }
 
@@ -204,7 +207,7 @@ dialog[open] { animation: veil .3s var(--out) both; }
   .strip { overflow-x: auto; width: 100%; padding: 0 24px; gap: 12px; scroll-snap-type: x mandatory; scroll-padding: 24px; scrollbar-width: none; }
   .strip li { scroll-snap-align: start; } .strip img { height: 56vw; }
   #credits dl { columns: 2; column-gap: 22px; } #credits dd { font-size: 19px; } .marks { gap: 12px 20px; } .marks p { width: 100%; } .marks img { height: auto; width: min(100%, 330px); } .marks img + p { margin: 20px 0 0; } .marks img:last-child { width: 124px; }
-  .bye { left: 24px; justify-content: flex-start; padding-top: 10vh; } .bye img { height: 32vh; margin-bottom: 3vh; }
+  .bye { left: 24px; justify-content: flex-start; padding-top: 9vh; line-height: 1.5; } .bye img { height: 28vh; margin-bottom: 2.5vh; } .bye .soft { margin-top: 1vh; } .again { margin-top: 1.5vh; }
   #end { height: 400vh; }
   #toc nav { align-items: end; padding: 0 24px 9vh; } #toc a { display: inline-block; font-size: min(8vw, 44px); line-height: 1.5; min-height: 44px; }
   #lyric[open] { display: grid; grid-template: auto minmax(0, 1fr) / 1fr; }
