@@ -4,8 +4,8 @@ import '@fontsource/gowun-batang/700.css'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
-import * as C from './data/content.js'
-import lyrics from './data/lyrics.json'
+import T from 'virtual:text' // 문구/ 폴더의 글
+import * as C from './layout.js'
 import { palette } from './palette.js'
 import { inkable } from './ink.js'
 import { makeWorld } from './scene/world.js'
@@ -19,15 +19,15 @@ const tall = () => innerWidth / innerHeight < 0.85
 const photoSrc = (n) => `${base}img/stage/${String(n).padStart(2, '0')}.webp`
 
 /* ---------- 내용 채우기 ---------- */
-for (const [kind, text] of C.warnings) $('#warning ul').append(el('li', { className: kind }, el('span', { textContent: text })))
-for (const p of C.synopsis) $('#synopsis .body').append(el('p', { textContent: p }))
-for (const b of C.about) $('.essay').append(
+for (const [kind, text] of T.warnings) $('#warning ul').append(el('li', { className: kind }, el('span', { textContent: text })))
+for (const p of T.rows['시놉시스']) $('#synopsis .body').append(el('p', { textContent: p }))
+for (const b of T.about) $('.essay').append(
   typeof b === 'string' ? el('p', { textContent: b })
     : b.h ? el('h3', { textContent: b.h })
       : b.big ? el('p', { className: 'big', textContent: b.big })
-        : el('figure', {}, el('div', { className: 'photo' }, el('img', { src: photoSrc(b.photo), alt: '2026년 11월 쇼케이스 무대 사진', loading: 'lazy', width: 1440, height: 960 })), el('figcaption', { textContent: '2026년 11월 쇼케이스' })))
-for (const name of C.cast) $('.veiled').append(el('li', {}, el('img', { src: base + 'img/mask.webp', alt: '', loading: 'lazy' }), el('p', { textContent: name })))
-C.credits.forEach(([r, n, ask]) => $('#credits dl').append(el('div', {}, el('dt', {}, r, ...(ask ? [' ', el('span', { className: 'draft', textContent: '확인 전' })] : [])), el('dd', {}, ...n.split(' ').map((x) => el('span', { textContent: x }))))))
+        : el('figure', {}, el('div', { className: 'photo' }, el('img', { src: photoSrc(b.photo), alt: T.t['사진 설명'], loading: 'lazy', width: 1440, height: 960 })), el('figcaption', { textContent: T.t['사진 설명'] })))
+for (const name of T.cast) $('.veiled').append(el('li', {}, el('img', { src: base + 'img/mask.webp', alt: '', loading: 'lazy' }), el('p', { textContent: name })))
+T.credits.forEach(([r, n]) => $('#credits dl').append(el('div', {}, el('dt', { textContent: r }), el('dd', {}, ...n.map((x) => el('span', { textContent: x }))))))
 
 /* ---------- 창 ---------- */
 const open = (d) => { d.showModal(); document.documentElement.classList.add('held') }
@@ -37,7 +37,7 @@ for (const d of $$('dialog')) {
   d.addEventListener('click', (e) => { if (e.target === d) d.close() })
 }
 const go = (id) => { const t = document.getElementById(id); scrollTo({ top: t.getBoundingClientRect().top + scrollY, behavior: 'instant' }); const h = $('h2', t); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
-for (const [id, name] of [['hero', '표지'], ...C.sections]) $('#toc ol').append(el('li', {}, el('a', { href: '#' + id, textContent: name, onclick: (e) => { e.preventDefault(); $('#toc').close(); go(id) } })))
+for (const [id, name] of [['hero', T.t['목차 첫 줄']], ...C.sections.map(([id, k]) => [id, T.t['제목: ' + k]])]) $('#toc ol').append(el('li', {}, el('a', { href: '#' + id, textContent: name, onclick: (e) => { e.preventDefault(); $('#toc').close(); go(id) } })))
 $('#menu').onclick = () => {
   const here = $$('main > section').findLast((s) => s.getBoundingClientRect().top < innerHeight / 2)?.id
   $$('#toc a').forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + here))
@@ -47,22 +47,27 @@ $('.again').onclick = () => go('hero')
 $('.skip').onclick = (e) => { e.preventDefault(); go('synopsis') }
 
 /* ---------- 넘버 ---------- */
-C.songs.forEach(([no, name], i) => {
-  if (i === 0 || i === 13) $('.acts').append(el('div', { className: 'act' }, el('h3', { textContent: i ? '2막' : '1막' }), el('ol')))
-  const b = el('button', { type: 'button', onclick: () => sing(i) }, el('span', { className: 'no', textContent: no.replace('M', '') }), el('span', { className: 'name', textContent: name }))
-  b.setAttribute('aria-label', `${no} ${name}, 가사 보기`)
-  $('.act:last-child ol').append(el('li', {}, b))
-})
+const songs = T.acts.flatMap((a) => a.songs)
+for (const act of T.acts) {
+  const ol = el('ol')
+  $('.acts').append(el('div', { className: 'act' }, el('h3', { textContent: act.name }), ol))
+  for (const s of act.songs) {
+    const { no, name } = s
+    const b = el('button', { type: 'button', onclick: () => sing(songs.indexOf(s)) }, el('span', { className: 'no', textContent: no.replace('M', '') }), el('span', { className: 'name', textContent: name }))
+    b.setAttribute('aria-label', `${no} ${name}, 가사 보기`)
+    ol.append(el('li', {}, b))
+  }
+}
 let at = 0
 function sing(i) {
   at = i
-  const [no, name] = C.songs[i], d = $('#lyric'), v = $('.verse', d)
+  const { no, name, verse } = songs[i], d = $('#lyric'), v = $('.verse', d)
   $('h2', d).replaceChildren(el('span', { className: 'no', textContent: no }), el('span', { className: 'song', textContent: name }))
-  v.replaceChildren(...lyrics[no].map((s) => el('div', { className: 'stanza' }, ...(s.who ? [el('h3', { textContent: s.who })] : []), el('p', {}, ...s.lines.map((l) => el('span', { textContent: l }))))))
+  v.replaceChildren(...verse.map((s) => el('div', { className: 'stanza' }, ...(s.who ? [el('h3', { textContent: s.who })] : []), el('p', {}, ...s.lines.map((l) => el('span', { textContent: l }))))))
   v.scrollTop = 0
   const [p, n] = [$('.prev', d), $('.next', d)]
-  p.hidden = i === 0; n.hidden = i === C.songs.length - 1
-  p.textContent = C.songs[i - 1]?.[1] ?? ''; n.textContent = C.songs[i + 1]?.[1] ?? ''
+  p.hidden = i === 0; n.hidden = i === songs.length - 1
+  p.textContent = songs[i - 1]?.name ?? ''; n.textContent = songs[i + 1]?.name ?? ''
   if (!d.open) open(d)
   $('h2', d).focus()
 }
@@ -79,18 +84,19 @@ $('#photo .next').onclick = () => show(shot + 1)
 addEventListener('keydown', (e) => {
   const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!s) return
   if ($('#photo').open) show(shot + s)
-  else if ($('#lyric').open && C.songs[at + s]) sing(at + s)
+  else if ($('#lyric').open && songs[at + s]) sing(at + s)
 })
 
 /* ---------- 인물: 빛의 실 ---------- */
 const svg = $('#people svg'), web = $('.web'), told = $('.told'), NS = 'http://www.w3.org/2000/svg'
-const nodes = Object.fromEntries(C.people.map((p) => {
+const nodes = Object.fromEntries(Object.entries(C.people).map(([id, at]) => {
+  const p = { id, ...at, ...T.people[id] }
   const b = el('button', { type: 'button', className: p.big ? 'big' : '' }, ...p.name.split(' ').flatMap((w, i) => [i ? ' ' : '', el('span', { textContent: w })]))
   const pick = () => choose(p.id)
   b.addEventListener('click', pick); b.addEventListener('focus', pick); b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick())
   $('#people ul').append(el('li', {}, b)); return [p.id, { ...p, b }]
 }))
-const lines = C.threads.map(([a, b, label], i) => {
+const lines = T.threads.map(([a, b, label], i) => {
   const path = document.createElementNS(NS, 'path'), text = document.createElementNS(NS, 'text'); text.textContent = label
   svg.append(path, text); return { a, b, path, text, pluck: 0, f: 17 + i * 1.7, sag: 26 + (i * 37) % 40 }
 })
@@ -118,7 +124,7 @@ function drawThreads(t, dt) {
     l.text.setAttribute('x', (A.x + B.x) / 4 + cx / 2); l.text.setAttribute('y', (A.y + B.y) / 4 + cy / 2 - 9)
   }
 }
-layPeople(); choose('king'); addEventListener('resize', layPeople); new ResizeObserver(layPeople).observe(web)
+layPeople(); choose('난릉왕'); addEventListener('resize', layPeople); new ResizeObserver(layPeople).observe(web)
 
 /* ---------- 글의 움직임 ---------- */
 function motion() {

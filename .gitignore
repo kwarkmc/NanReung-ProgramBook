@@ -8,6 +8,7 @@
 !/vite.config.js
 !/src/
 !/public/
+!/문구/
 
 .DS_Store
 Thumbs.db
