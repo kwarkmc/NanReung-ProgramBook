@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import * as C from './data/content.js'
 import lyrics from './data/lyrics.json'
-import { palette } from './palette.js'
+import './palette.js'
 import { inkable } from './ink.js'
 import { makeWorld } from './scene/world.js'
 
@@ -26,8 +26,8 @@ for (const b of C.about) $('.essay').append(
     : b.h ? el('h3', { textContent: b.h })
       : b.big ? el('p', { className: 'big', textContent: b.big })
         : el('figure', {}, el('div', { className: 'photo' }, el('img', { src: photoSrc(b.photo), alt: '2026년 11월 쇼케이스 무대 사진', loading: 'lazy', width: 1440, height: 960 })), el('figcaption', { textContent: '2026년 11월 쇼케이스' })))
-for (let i = 0; i < 15; i++) $('.veiled').append(el('li', { className: i < 7 ? 'lead-role' : '' }, el('img', { src: base + 'img/mask.webp', alt: '', loading: 'lazy' }), el('p', { textContent: 'OOO' })))
-C.credits.forEach(([r, n]) => $('#credits dl').append(el('div', {}, el('dt', { textContent: r }), el('dd', {}, ...n.split(' ').map((x) => el('span', { textContent: x }))))))
+for (const name of C.cast) $('.veiled').append(el('li', {}, el('img', { src: base + 'img/mask.webp', alt: '', loading: 'lazy' }), el('p', { textContent: name })))
+C.credits.forEach(([r, n, ask]) => $('#credits dl').append(el('div', {}, el('dt', {}, r, ...(ask ? [' ', el('span', { className: 'draft', textContent: '확인 전' })] : [])), el('dd', {}, ...n.split(' ').map((x) => el('span', { textContent: x }))))))
 
 /* ---------- 창 ---------- */
 const open = (d) => { d.showModal(); document.documentElement.classList.add('held') }
@@ -82,7 +82,7 @@ addEventListener('keydown', (e) => {
   else if ($('#lyric').open && C.songs[at + s]) sing(at + s)
 })
 
-/* ---------- 인물: 붉은 실 ---------- */
+/* ---------- 인물: 빛의 실 ---------- */
 const svg = $('#people svg'), web = $('.web'), told = $('.told'), NS = 'http://www.w3.org/2000/svg'
 const nodes = Object.fromEntries(C.people.map((p) => {
   const b = el('button', { type: 'button', className: p.big ? 'big' : '' }, ...p.name.split(' ').flatMap((w, i) => [i ? ' ' : '', el('span', { textContent: w })]))
@@ -164,14 +164,13 @@ function motion() {
 /* ---------- 시작 ---------- */
 const root = document.documentElement
 if (still) root.classList.add('still')
-let world, bright = false
+let world
 try {
   world = makeWorld($('#scene'), { base, narrow: tall(), still })
   let peopleOn = false
   const io = new IntersectionObserver((es) => (peopleOn = es.at(-1).isIntersecting))
   io.observe($('#people'))
   world.onFrame = (t, dt, s, boost) => {
-    root.classList.toggle('dawn', s.light > 0.5) !== bright && (bright = !bright, $('meta[name=theme-color]').content = bright ? palette.day : palette.night)
     if (still) return
     if (peopleOn) drawThreads(t, dt)
   }

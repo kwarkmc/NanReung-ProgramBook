@@ -2,10 +2,10 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { makeVoid, makeVeil } from './void.js'
 import { makeMask } from './mask.js'
-import { makeStudio } from './light.js'
-import { makeCloth } from './cloth.js'
+import { makeStudio, WARM, COOL } from './light.js'
 import { makeAir, makeButterflies } from './air.js'
 import { makeTitle } from './title.js'
+import { retry } from './retry.js'
 import { desktop, mobile } from '../stage.js'
 import { palette } from '../palette.js'
 
@@ -19,12 +19,14 @@ export function makeWorld(canvas, { base, narrow, still }) {
   cam.position.z = 10
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose()
 
-  const back = makeVoid(), veil = makeVeil(), cloth = makeCloth(narrow), air = makeAir(narrow ? 390 : 1050, dpr), fly = makeButterflies(narrow ? 11 : 24)
-  scene.add(back.mesh, veil.mesh, cloth.mesh, air.pts, fly.mesh)
-  // 빛은 왼쪽 위 하나, 윤곽을 떼어 내는 뒷빛 하나
-  const key = new THREE.DirectionalLight(0xffffff), rim = new THREE.DirectionalLight(0xffffff)
-  key.position.set(-6, 6, 1.6); rim.position.set(5, 2, -3); scene.add(key, rim)
-  const white = new THREE.Color(palette.bright ? palette.ink : '#f6f3ee'), blood = new THREE.Color(palette.blood)
+  const earth = new THREE.Texture(); earth.colorSpace = THREE.SRGBColorSpace
+  retry(() => new THREE.ImageLoader().loadAsync(base + 'img/ground.webp')).then((i) => { earth.image = i; earth.needsUpdate = true }).catch(() => {}) // 바닥은 끝에서만 쓰므로 기다리지 않는다
+  const back = makeVoid(earth), veil = makeVeil(), air = makeAir(narrow ? 390 : 1050, dpr), fly = makeButterflies(narrow ? 11 : 24)
+  scene.add(back.mesh, veil.mesh, air.pts, fly.mesh)
+  // 빛은 포스터처럼 오른쪽 위의 따뜻한 주광 하나, 왼쪽에서 윤곽을 떼어 내는 서늘한 빛 하나
+  const key = new THREE.DirectionalLight(WARM), rim = new THREE.DirectionalLight(COOL)
+  key.position.set(6, 6, 2.2); rim.position.set(-6, 2, -1.5); scene.add(key, rim)
+  const white = new THREE.Color(palette.bone), gold = new THREE.Color(palette.amber).multiplyScalar(1.5)
 
   let mask, title, glow = 0
   const ready = Promise.all([makeMask(base, { narrow, anisotropy: renderer.capabilities.getMaxAnisotropy(), envMap: makeStudio(renderer) }), makeTitle(base)]).then(async ([m, t]) => {
@@ -33,7 +35,7 @@ export function makeWorld(canvas, { base, narrow, still }) {
   })
 
   let stage = desktop, keys = [], cur = null
-  const ptr = new THREE.Vector2(), look = new THREE.Vector2(), hit = new THREE.Vector3(99, 0, 0)
+  const ptr = new THREE.Vector2(), look = new THREE.Vector2(), hit = new THREE.Vector3(99, 0, 0), foot = new THREE.Vector3()
   let push = 0, gust = 0, drag = 0, lastY = scrollY, boost = 0, intro = still ? 1 : 0
 
   function place() {
@@ -90,23 +92,19 @@ export function makeWorld(canvas, { base, narrow, still }) {
     if (began && intro < 1) intro = Math.min(1, intro + dt / 3.4)
 
     const s = cur, m = still ? 0 : 1
-    const day = palette.bright ? 1 : s.light, lerp = THREE.MathUtils.lerp
+    const day = s.light, lerp = THREE.MathUtils.lerp
     const lit = smooth(THREE.MathUtils.clamp((s.lit - 0.3) / 0.7, 0, 1)) // 무대 조명. 표의 lit 이 0.3 에 닿으면 다 꺼진다
-    back.u.t.value = t; back.u.light.value = s.light; back.u.haze.value = s.haze; back.u.at.value.set(0.5 + s.x * 0.1 / Math.max(1, cam.aspect * 0.6), 0.5 + s.y * 0.12)
+    back.u.t.value = t; back.u.light.value = s.light; back.u.haze.value = s.haze; back.u.beam.value = s.beam * (0.35 + 0.65 * Math.min(1, intro * 1.4))
     veil.u.dark.value = Math.max(s.dark, 1 - Math.min(1, intro * 2.6)); veil.mesh.visible = veil.u.dark.value > 0.004
-    // 천은 표지가 열릴 때 한 번 펼쳐진다
-    const open = 1 - Math.pow(1 - THREE.MathUtils.clamp((intro - 0.12) / 0.8, 0, 1), 3)
-    cloth.u.t.value = t; cloth.u.gust.value = gust; cloth.u.reach.value = s.reach * open * 1.12; cloth.u.leave.value = s.leave; cloth.mesh.visible = s.reach > 0.01 && s.leave < 0.99
-    cloth.mesh.position.set(s.cx - look.x * 0.16 * m, s.cy - look.y * 0.08 * m, 0); cloth.mesh.scale.setScalar(s.cs)
 
-    const k2 = s.light, vx = 0.3 - 0.4 * k2, vy = -0.2 - 0.42 * k2
+    const k2 = s.light, vx = 0.3 - 0.4 * k2, vy = -0.2 + 0.32 * k2
     const o = air.u.off.value; o.x += vx * dt * m * (1 + gust * 0.5); o.y += (vy + boost * 0.8) * dt * m; o.z += 0.12 * dt * m
     air.u.t.value = t; air.u.kind.value = s.light; air.u.amt.value = s.amt * Math.min(1, intro * 2)
     hit.set(ptr.x, ptr.y, 0.5).unproject(cam).sub(cam.position); hit.multiplyScalar(-cam.position.z / hit.z).add(cam.position)
     air.u.ptr.value.copy(hit); air.u.push.value = push * m
 
     fly.u.t.value = t; fly.u.burst.value = s.fly; fly.u.solo.value = s.solo; fly.u.soloPos.value.set(s.bx, s.by, 1.5); fly.u.spread.value = stage === mobile ? 0.17 : Math.min(1, cam.aspect / 1.5)
-    fly.u.col.value.copy(white).lerp(blood, Math.min(1, s.fly * 3)); fly.mesh.visible = s.fly > 0.001 || s.solo > 0.01
+    fly.u.col.value.copy(white).lerp(gold, Math.min(1, s.fly * 3)); fly.mesh.visible = s.fly > 0.001 || s.solo > 0.01
 
     if (mask) {
       const g = mask.group, rise = 1 - Math.pow(1 - THREE.MathUtils.clamp(intro * 1.35 - 0.12, 0, 1), 3)
@@ -115,7 +113,8 @@ export function makeWorld(canvas, { base, narrow, still }) {
       g.position.set(s.x, s.y + Math.sin(t * 0.7) * 0.07 - (1 - rise) * 1.1, s.z - (1 - rise) * 1.6)
       g.scale.setScalar(s.s)
       g.rotation.set(s.rx - look.y * stage.look * 0.6 * lit * m + Math.sin(t * 0.5) * 0.02, s.ry + (look.x * stage.look * m + drag) * lit, s.rz + Math.sin(t * 0.43) * 0.018)
-      mask.material.opacity = Math.min(1, s.show * rise * 1.2); mask.material.envMapIntensity = lerp(0.45, 0.8, day) * lit; mask.u.glow.value = glow * lit
+      mask.material.opacity = Math.min(1, s.show * rise * 1.2); mask.material.envMapIntensity = lerp(0.5, 0.62, day) * lit; mask.u.glow.value = glow * lit
+      foot.set(s.x, s.y - s.s * 0.27, s.z).project(cam); back.u.shade.value.set(foot.x / 2 + 0.5, foot.y / 2 + 0.5, stage === mobile ? 0.5 : 0.24, s.light * s.show)
       fly.u.wall.value = stage === mobile ? 0.5 : -2.3 // 왼쪽 글을 가리지 않는 선
       fly.u.origin.value.set(g.position.x + (stage === mobile ? 0.55 : 0), g.position.y + (stage === mobile ? 1.1 : 0.3), 0.6)
     }
@@ -123,7 +122,7 @@ export function makeWorld(canvas, { base, narrow, still }) {
       title.u.write.value = still ? 1 : THREE.MathUtils.clamp((intro - 0.3) / 0.62, 0, 1); title.u.burn.value = s.burn; title.mesh.visible = s.burn < 0.995
       title.mesh.position.x = stage.title.x - look.x * 0.09 * m; title.mesh.position.y = stage.title.y - look.y * 0.05 * m
     }
-    key.intensity = lerp(3.4, 1.9, day) * lit; rim.intensity = lerp(2.2, 1, day) * lit; scene.environmentIntensity = lerp(0.2, 0.5, day) * lit
+    key.intensity = lerp(2.7, 3, day) * lit; rim.intensity = lerp(1.9, 1.6, day) * lit; scene.environmentIntensity = 0.16 * lit
     renderer.render(scene, cam)
     api.onFrame?.(t, dt, s, boost)
   })

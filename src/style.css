@@ -1,19 +1,19 @@
 /* 색은 src/palette.js가 넣는다. 아래 값은 그 전까지 쓰는 기본값 */
 :root {
-  --night: #0e0d0d; --day: #dcdad6; --bone: #ece7e0; --mist: #a8a29c; --blood: #a3141f; --ink: #1a1918; --soot: #5f5a56;
+  --night: #03090d; --amber: #d08a48; --bone: #f4efe6; --mist: #b0a598; --blood: #a3141f;
   --brush: 'Song Myung', 'Gowun Batang', serif; --text: 'Gowun Batang', serif;
   --edge: clamp(24px, 5vw, 96px); --top: max(clamp(20px, 4vh, 44px), env(safe-area-inset-top));
   --out: cubic-bezier(.23, 1, .32, 1);
 }
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--night); color: var(--bone); font: 400 18px/1.9 var(--text); word-break: keep-all; overflow-wrap: break-word; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scrollbar-color: var(--soot) transparent; }
+html { background: var(--night); color: var(--bone); font: 400 18px/1.9 var(--text); word-break: keep-all; overflow-wrap: break-word; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scrollbar-color: var(--mist) transparent; }
 html.held { overflow: hidden; }
 main, #menu { transition: opacity .3s var(--out); }
 .held main, .held #menu { opacity: 0; }
 #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; display: block; }
 html:not(.begun) #scene, .flat #scene { visibility: hidden; }
 .plain { display: none; }
-.flat .plain { display: block; position: absolute; left: 50%; top: 46%; translate: -50% -50%; width: auto; height: min(66vh, 130vw); }
+.flat .plain { display: block; position: absolute; left: 50%; top: 46%; translate: -50% -50%; width: auto; height: min(56vh, 96vw); }
 ul, ol { list-style: none; padding: 0; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button, a { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
@@ -23,12 +23,11 @@ h1, h2, h3, blockquote { font-family: var(--brush); font-weight: 400; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip { position: fixed; left: 20px; top: -80px; z-index: 30; background: var(--bone); color: var(--night); padding: 8px 18px; }
 .skip:focus { top: 16px; }
-.draft { display: inline-block; font-size: 15px; color: var(--mist); border-bottom: 1px dashed; line-height: 1.5; }
+.draft { font-style: normal; display: inline-block; font-size: 15px; color: var(--mist); border-bottom: 1px dashed; line-height: 1.5; }
 
 #menu, .close { position: fixed; z-index: 20; top: var(--top); right: calc(var(--edge) - 12px); font: 400 20px/1 var(--brush); padding: 12px; min-width: 48px; min-height: 48px; }
 #menu { transition: opacity .3s var(--out), color .6s, background-color .6s, box-shadow .6s; --tag: color-mix(in srgb, var(--night) 60%, transparent); background: var(--tag); box-shadow: 0 0 12px 8px var(--tag); border-radius: 8px; }
 #menu:active, .close:active, .turn button:active, .again:active { transform: scale(.97); }
-.dawn #menu { color: var(--ink); --tag: color-mix(in srgb, var(--day) 60%, transparent); }
 
 section { position: relative; }
 .hold { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
@@ -89,7 +88,7 @@ figcaption { font-size: 15px; color: var(--mist); padding-top: 8px; }
 #people > header { position: absolute; top: 14vh; }
 .web { position: relative; height: max(700px, 96vh); }
 .web svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.web path { fill: none; stroke: var(--blood); stroke-width: 1.25; opacity: .5; transition: opacity .3s var(--out); }
+.web path { fill: none; stroke: var(--amber); stroke-width: 1.25; opacity: .5; transition: opacity .3s var(--out); }
 .web path.on { opacity: 1; stroke-width: 2; }
 .web text { font: 400 16px var(--text); fill: var(--bone); text-anchor: middle; opacity: 0; transition: opacity .3s var(--out); paint-order: stroke; stroke: var(--night); stroke-width: 6px; }
 .web text.on { opacity: 1; }
@@ -103,18 +102,16 @@ figcaption { font-size: 15px; color: var(--mist); padding-top: 8px; }
 .note { margin-bottom: 6vh; }
 #cast { grid-template-columns: 1fr; }
 #cast > header { position: static; margin-bottom: 5vh; }
-.veiled { display: grid; grid-template-columns: repeat(56, 1fr); gap: 7vh 0; }
-.veiled li { grid-column: span 7; }
-.veiled li.lead-role { grid-column: span 8; }
-.veiled img { width: 84%; height: auto; display: block; opacity: .55; }
-.veiled p { font: 400 20px/1.4 var(--brush); width: 84%; text-align: center; margin-top: 14px; }
+.veiled { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8vh 0; }
+.veiled img { width: min(62%, 190px); height: auto; display: block; margin: auto; opacity: .5; }
+.veiled p { font: 400 26px/1.4 var(--brush); text-align: center; margin-top: 14px; }
 
-/* 넘버: 붉은 실 한 줄에 제목이 걸린다 */
+/* 넘버: 구릿빛 실 한 줄에 제목이 걸린다 */
 #numbers { display: block; }
 #numbers > header { position: static; }
 .act { padding-top: 9vh; }
 .act h3 { font-size: 20px; line-height: 1; color: var(--mist); padding-bottom: 22px; }
-.act ol { display: flex; justify-content: space-between; border-top: 1.5px solid var(--blood); }
+.act ol { display: flex; justify-content: space-between; border-top: 1.5px solid var(--amber); }
 .act button { min-width: 56px; padding: 26px 8px 30px; display: flex; flex-direction: column; align-items: center; gap: 22px; color: var(--bone); transition: translate .3s var(--out), opacity .3s; }
 .act .no { font: 400 15px/1 var(--text); color: var(--mist); }
 .act .name { writing-mode: vertical-rl; font: 400 clamp(23px, 1.9vw, 32px)/1.1 var(--brush); white-space: nowrap; }
@@ -139,11 +136,14 @@ figcaption { font-size: 15px; color: var(--mist); padding-top: 8px; }
 #credits dd { font: 400 21px/1.5 var(--brush); }
 #credits dd span { display: inline-block; margin-right: .6em; }
 
+/* 주최와 후원 */
+.marks { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin-top: 10vh; } .marks p { color: var(--mist); font-size: 16px; }
+.marks img { height: 52px; width: auto; } .marks img + p { margin-left: 40px; }
+
 /* 맺음 */
 #end { height: 480vh; }
-.bye { position: absolute; left: var(--edge); inset-block: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; color: var(--ink); font: 400 20px/1.6 var(--brush); }
-.bye img { width: auto; height: min(46vh, 480px); display: block; filter: brightness(0); opacity: .9; margin: 0 0 5vh -6px; }
-.flat .bye { color: var(--bone); } .flat .bye img { filter: none; }
+.bye { position: absolute; left: var(--edge); inset-block: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; font: 400 20px/1.6 var(--brush); text-shadow: 0 0 14px var(--night); }
+.bye img { width: auto; height: min(42vh, 440px); display: block; margin: 0 0 5vh -6px; }
 .bye .soft { font: 400 18px/1.9 var(--text); margin-top: 1.6vh; }
 .again { margin-top: 3vh; border-bottom: 1px solid; padding: 10px 0; }
 
@@ -155,7 +155,7 @@ dialog[open] { animation: veil .3s var(--out) both; }
 #toc nav { height: 100%; display: grid; align-items: center; padding: 0 var(--edge); }
 #toc ol { display: grid; gap: .1em; }
 #toc a { font: 400 clamp(26px, min(3vw, 5.6vh), 52px)/1.45 var(--brush); color: var(--mist); text-decoration: none; transition: color .2s; }
-#toc a[aria-current] { color: var(--bone); text-decoration: underline; text-decoration-color: var(--blood); text-decoration-thickness: 2px; text-underline-offset: .28em; }
+#toc a[aria-current] { color: var(--bone); text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: .28em; }
 
 #lyric[open] { display: grid; grid-template-columns: 5fr 7fr; }
 .slip { padding: calc(var(--top) + 12px) 0 0 var(--edge); }
@@ -195,15 +195,15 @@ dialog[open] { animation: veil .3s var(--out) both; }
   .web { height: 122vw; min-height: 520px; margin: 0 -24px 11.5em; } .web text { font-size: 14px; }
   .web button { font-size: 21px; padding: 12px 8px; } .web button.big { font-size: min(8.6vw, 50px); line-height: 1.1; } .web .big span { display: block; }
   .told { width: auto; left: 24px; right: 24px; top: 100%; bottom: auto; translate: none; }
-  .veiled { grid-template-columns: repeat(3, 1fr); gap: 34px 0; } .veiled li, .veiled li.lead-role { grid-column: auto; }
+  .veiled { grid-template-columns: repeat(3, 1fr); gap: 34px 0; } .veiled p { font-size: 21px; } .veiled img { width: 74%; }
   /* 엄지로 훑는 세로 목록. 왼쪽의 실 한 줄에 매달린다 */
-  .act ol { display: block; border-top: 0; border-left: 1.5px solid var(--blood); }
+  .act ol { display: block; border-top: 0; border-left: 1.5px solid var(--amber); }
   .act button { flex-direction: row; align-items: baseline; gap: 18px; width: 100%; padding: 13px 0 13px 20px; text-align: left; }
   .act .no { width: 2.2em; } .act .name { writing-mode: horizontal-tb; font-size: 24px; } .act button:active { translate: 4px 0; }
   #stage .hold { position: static; height: auto; display: block; padding: 14vh 0; } #stage header { padding: 0 24px; margin-bottom: 4vh; }
   .strip { overflow-x: auto; width: 100%; padding: 0 24px; gap: 12px; scroll-snap-type: x mandatory; scroll-padding: 24px; scrollbar-width: none; }
   .strip li { scroll-snap-align: start; } .strip img { height: 56vw; }
-  #credits dl { columns: 2; column-gap: 22px; } #credits dd { font-size: 19px; }
+  #credits dl { columns: 2; column-gap: 22px; } #credits dd { font-size: 19px; } .marks { gap: 12px 20px; } .marks p { width: 100%; } .marks img { height: auto; width: min(100%, 330px); } .marks img + p { margin: 20px 0 0; } .marks img:last-child { width: 124px; }
   .bye { left: 24px; justify-content: flex-start; padding-top: 10vh; } .bye img { height: 32vh; margin-bottom: 3vh; }
   #end { height: 400vh; }
   #toc nav { align-items: end; padding: 0 24px 9vh; } #toc a { display: inline-block; font-size: min(8vw, 44px); line-height: 1.5; min-height: 44px; }
@@ -213,3 +213,4 @@ dialog[open] { animation: veil .3s var(--out) both; }
   .turn { font-size: 18px; } #photo img { max-width: 100vw; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; animation: none !important; } }
+@media (max-aspect-ratio: 85/100) and (max-height: 700px) { .bye { padding-top: 8vh; font-size: 16px; line-height: 1.45; } .bye img { height: 27vh; margin-bottom: 2vh; } .bye .soft { font-size: 15px; line-height: 1.5; margin-top: 1vh; } .again { margin-top: 0; } }

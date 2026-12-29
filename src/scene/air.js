@@ -2,13 +2,13 @@ import * as THREE from 'three'
 import { tail } from './glsl.js'
 import { palette } from '../palette.js'
 
-// 재가 눈으로 바뀐다. kind: 0 재, 1 눈
+// 재가 빛 속의 먼지로 바뀐다. kind: 0 재, 1 먼지
 const BOX = new THREE.Vector3(17, 10, 11)
 export function makeAir(count, dpr) {
   const g = new THREE.BufferGeometry(), p = new Float32Array(count * 3), r = new Float32Array(count * 4)
   for (let i = 0; i < count; i++) { p.set([Math.random(), Math.random(), Math.random()], i * 3); r.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4) }
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('r', new THREE.BufferAttribute(r, 4))
-  const u = { t: { value: 0 }, off: { value: new THREE.Vector3() }, kind: { value: 0 }, col: { value: new THREE.Color(palette.mist) }, amt: { value: 1 }, px: { value: dpr }, box: { value: BOX }, ptr: { value: new THREE.Vector3(99, 0, 0) }, push: { value: 0 } }
+  const u = { t: { value: 0 }, off: { value: new THREE.Vector3() }, kind: { value: 0 }, col: { value: new THREE.Color(palette.mist) }, amt: { value: 1 }, px: { value: dpr }, box: { value: BOX }, ptr: { value: new THREE.Vector3(99, 0, 0) }, push: { value: 0 }, dust: { value: new THREE.Color(palette.amber).multiplyScalar(1.7) } }
   const m = new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, premultipliedAlpha: true,
     vertexShader: /* glsl */ `
@@ -20,17 +20,17 @@ export function makeAir(count, dpr) {
         vec2 dv=p.xy-ptr.xy; float dd=dot(dv,dv); p.xy+=normalize(dv+1e-4)*push*.9*exp(-dd*.9)*smoothstep(-4.,2.,p.z);
         vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
         float near=1./-mv.z; float big=pow(r.w,5.);
-        float s=mix(.03+.09*big,.035+.07*big,kind);
+        float s=mix(.03+.09*big,.018+.05*big,kind);
         gl_PointSize=clamp(s*near*1700.*px,1.2,90.*px); vSoft=smoothstep(4.5,1.5,-mv.z);
         vA=step(r.y,amt)*smoothstep(0.,.10,position.y>-1.?1.:0.)*smoothstep(-box.y*.5,-box.y*.5+1.4,p.y)*smoothstep(box.y*.5,box.y*.5-1.4,p.y)*smoothstep(1.2,2.6,-mv.z);
       }`,
     fragmentShader: /* glsl */ `
-      uniform float t, kind; uniform vec3 col; varying vec4 vR; varying float vA, vSoft;
+      uniform float t, kind; uniform vec3 col, dust; varying vec4 vR; varying float vA, vSoft;
       void main(){ vec2 q=gl_PointCoord-.5; float an=vR.z*6.28+t*(vR.x-.5)*1.4; q=mat2(cos(an),-sin(an),sin(an),cos(an))*q;
         float d=length(q)*2.; 
         float a3=atan(q.y,q.x); vec2 fq=q*vec2(1.,1.15+1.6*abs(sin(t*(.6+vR.y)+vR.w*20.))); float fd=length(fq)*2.; float flake=smoothstep(.02,-.14,fd-(.55+.16*sin(a3*2.+vR.x*20.)+.09*sin(a3*5.+vR.y*30.)+.05*sin(a3*11.+vR.z*30.)));
         float snow=smoothstep(1.,mix(.35,.0,vSoft),d);
-        float a=mix(flake*mix(.55,.2,vSoft),snow*mix(.9,.3,vSoft),kind); gl_FragColor=vec4(mix(col*(.35+.65*vR.x),vec3(1.),kind)*a,a)*vA; if(vA<.004) discard;
+        float a=mix(flake*mix(.55,.2,vSoft),snow*mix(.9,.3,vSoft),kind); gl_FragColor=vec4(mix(col*(.35+.65*vR.x),dust*(.6+.4*sin(t*(.6+vR.y)+vR.z*30.)),kind)*a,a)*vA; if(vA<.004) discard;
         ${tail} }`,
   })
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 4

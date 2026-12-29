@@ -7,7 +7,7 @@ import { noise, tail } from './glsl.js'
 export async function makeTitle(base) {
   const tex = await retry(() => new THREE.TextureLoader().loadAsync(base + 'img/title.webp'))
   const u = { map: { value: tex }, write: { value: 0 }, burn: { value: 0 }, t: { value: 0 }, ink: { value: new THREE.Color(palette.bone) } }
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1144 / 2139, 1), new THREE.ShaderMaterial({
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(865 / 1003, 1), new THREE.ShaderMaterial({
     uniforms: u, defines: { OCT: 4 }, transparent: true, depthWrite: false, depthTest: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: /* glsl */ `uniform sampler2D map; uniform float write, burn, t; uniform vec3 ink; varying vec2 vUv; ${noise}
